@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mexi Mood - Fashion Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #fdf5f2; color: #4a3728; }
+        .brand-font { font-family: 'Playfair Display', serif; }
+        .product-card { transition: transform 0.2s; }
+        .product-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body>
+
+    <header class="bg-white p-4 shadow-sm sticky top-0 z-50 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl">🌙</span>
+            <h1 class="brand-font text-2xl text-rose-800 italic font-bold">Mexi Mood</h1>
+        </div>
+        <button onclick="toggleAdmin()" class="bg-rose-100 text-rose-800 text-xs px-3 py-1 rounded-full border border-rose-200 font-semibold">Admin Panel</button>
+    </header>
+
+    <section class="text-center py-16 bg-gradient-to-b from-rose-50 to-[#fdf5f2] px-4">
+        <h2 class="brand-font text-4xl md:text-5xl text-gray-800 mb-4 leading-tight">Soft Comfort <br> for Precious Moments</h2>
+        <p class="text-gray-600 italic">High-quality Mexi & Kaftan Collection in Bangladesh</p>
+        <div class="mt-8 flex justify-center gap-4">
+            <div class="h-[1px] w-12 bg-rose-300 self-center"></div>
+            <span class="text-rose-400">❁</span>
+            <div class="h-[1px] w-12 bg-rose-300 self-center"></div>
+        </div>
+    </section>
+
+    <div id="admin-panel" class="hidden bg-white m-4 p-6 rounded-2xl border-2 border-rose-200 shadow-xl max-w-xl mx-auto">
+        <h3 class="font-bold text-lg mb-4 text-rose-800 border-b pb-2 text-center">নতুন প্রোডাক্ট অ্যাড করুন</h3>
+        <div class="space-y-3">
+            <input type="text" id="pName" placeholder="প্রোডাক্টের নাম (যেমন: Mother Mexi)" class="w-full p-3 border border-rose-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-300">
+            <input type="text" id="pPrice" placeholder="দাম (যেমন: ৫৫০)" class="w-full p-3 border border-rose-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-300">
+            <input type="text" id="pImg" placeholder="ছবির লিংক (Image URL)" class="w-full p-3 border border-rose-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-300">
+            <textarea id="pDesc" placeholder="প্রোডাক্ট ডিটেইলস (যেমন: ১০০% কটন)" class="w-full p-3 border border-rose-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-300"></textarea>
+            <button onclick="addProduct()" class="bg-rose-600 hover:bg-rose-700 text-white w-full py-3 rounded-xl font-bold transition shadow-lg">ওয়েবসাইটে পাবলিশ করুন</button>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="flex justify-between items-center my-6">
+            <span class="bg-[#f2e1d9] text-[#4a3728] px-4 py-1 rounded-full text-sm font-bold tracking-wide">🏷️ Latest Collection</span>
+            <a href="#" class="text-sm font-semibold text-rose-800">All Products ></a>
+        </div>
+        
+        <div id="product-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-20">
+            </div>
+    </div>
+
+    <footer class="bg-white border-t border-rose-100 p-8 text-center mt-20">
+        <div class="mb-4">
+            <p class="font-bold text-rose-900">Mexi Mood</p>
+            <p class="text-gray-500 text-sm mt-1">97/15 West islambagh Eidgah Maath, Lalbag Dhaka 1211</p>
+            <p class="text-rose-700 font-bold mt-2">📞 01886696120</p>
+        </div>
+        <div class="flex justify-center gap-6 mt-6">
+            <a href="https://www.facebook.com/share/1BjYmks1MK/" target="_blank" class="bg-blue-50 p-3 rounded-full hover:bg-blue-100 transition">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" class="w-6 h-6">
+            </a>
+            <a href="https://wa.me/8801886696120" target="_blank" class="bg-green-50 p-3 rounded-full hover:bg-green-100 transition">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" class="w-6 h-6">
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        // ব্রাউজারে ডাটা সেভ রাখার জন্য LocalStorage ব্যবহার
+        let products = JSON.parse(localStorage.getItem('mexi_mood_db')) || [
+            {name: "Mother Mexi for Breastfeeding", price: "550", desc: "Premium cotton fabric", img: "https://via.placeholder.com/300x400?text=Sample+Product"},
+            {name: "Pink Gingham Cotton Mexi", price: "550", desc: "Soft and breathable", img: "https://via.placeholder.com/300x400?text=Sample+Product"}
+        ];
+
+        function toggleAdmin() {
+            const panel = document.getElementById('admin-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        function displayProducts() {
+            const list = document.getElementById('product-list');
+            list.innerHTML = '';
+            products.forEach((p, index) => {
+                list.innerHTML += `
+                    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm border border-rose-100 flex flex-col h-full">
+                        <img src="${p.img}" class="w-full h-64 object-cover" onerror="this.src='https://via.placeholder.com/300x400?text=No+Image'">
+                        <div class="p-4 flex flex-col flex-grow text-center">
+                            <h4 class="font-semibold text-gray-800 text-sm mb-1">${p.name}</h4>
+                            <p class="text-xs text-gray-500 mb-2 flex-grow">${p.desc || ''}</p>
+                            <p class="text-rose-700 font-bold text-lg mb-3">৳${p.price}</p>
+                            <button onclick="orderViaWhatsApp('${p.name}', '${p.price}')" class="bg-[#f2e1d9] hover:bg-[#ebd5c9] text-[#4a3728] w-full py-2.5 rounded-xl text-xs font-bold uppercase transition">Order Now</button>
+                            <button onclick="deleteProduct(${index})" class="text-[10px] text-red-300 mt-4 hover:text-red-500">Delete Item</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function addProduct() {
+            const name = document.getElementById('pName').value;
+            const price = document.getElementById('pPrice').value;
+            const img = document.getElementById('pImg').value;
+            const desc = document.getElementById('pDesc').value;
+
+            if(name && price) {
+                products.unshift({name, price, img, desc});
+                localStorage.setItem('mexi_mood_db', JSON.stringify(products));
+                displayProducts();
+                // ফর্ম ক্লিয়ার করা
+                document.getElementById('pName').value = '';
+                document.getElementById('pPrice').value = '';
+                document.getElementById('pImg').value = '';
+                document.getElementById('pDesc').value = '';
+                alert("সাফল্যের সাথে প্রোডাক্টটি যোগ করা হয়েছে!");
+            } else {
+                alert("দয়া করে নাম এবং দাম লিখুন।");
+            }
+        }
+
+        function deleteProduct(index) {
+            if(confirm("আপনি কি এই প্রোডাক্টটি মুছে ফেলতে চান?")) {
+                products.splice(index, 1);
+                localStorage.setItem('mexi_mood_db', JSON.stringify(products));
+                displayProducts();
+            }
+        }
+
+        function orderViaWhatsApp(pName, pPrice) {
+            const phone = "8801886696120";
+            const message = `হ্যালো Mexi Mood, আমি এই প্রোডাক্টটি অর্ডার করতে চাই:\n\nপ্রোডাক্ট: ${pName}\nদাম: ৳${pPrice}\n\nদয়া করে অর্ডারটি কনফার্ম করুন।`;
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // শুরুতে প্রোডাক্টগুলো দেখাবে
+        displayProducts();
+    </script>
+</body>
+</html>
+      
